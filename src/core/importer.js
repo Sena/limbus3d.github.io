@@ -3,10 +3,16 @@
  *
  * O servidor (minicommerce) só busca e normaliza o drop/produto; a extração de
  * peso e tempo vive aqui, junto dos testes da calculadora. A descrição do
- * STLFlix é HTML em português e traz as versões assim:
+ * STLFlix é HTML em português e já apareceu em dois formatos:
  *
  *   Tempo de Impressão: Monocolor - 07 Horas 22 Minutos
  *   Consumo de filamento: Monocolor - 137,41 gramas
+ *
+ *   Tempo de Impressão: Monocolor - 15 Horas 53 Minutos* - 290 g de filamento
+ *
+ * No layout novo o peso vem na mesma linha do tempo e a seção "Consumo de
+ * filamento" não existe. Por isso a leitura é por linha (e não por seção): a
+ * mesma linha pode alimentar tempo e peso da mesma versão.
  */
 
 import { IMPORT_ENDPOINT } from './config.js';

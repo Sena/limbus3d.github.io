@@ -3,10 +3,14 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const DROP_URL = 'https://platform.stlflix.com/pt-BR/drops/drop-378';
+const DROP_NEW_LAYOUT_URL = 'https://platform.stlflix.com/pt-BR/drops/drop-388';
 const PRODUCT_URL = 'https://platform.stlflix.com/pt-BR/product/kitten-ornament-table-lamp';
 
 const drop = JSON.parse(
 	readFileSync(new URL('../../tests/fixtures/stlflix-drop-378.json', import.meta.url), 'utf8'),
+);
+const dropNewLayout = JSON.parse(
+	readFileSync(new URL('../../tests/fixtures/stlflix-drop-388.json', import.meta.url), 'utf8'),
 );
 const product = JSON.parse(
 	readFileSync(
@@ -87,6 +91,41 @@ test('importa um drop, mostra as versões com preço e adiciona uma ao orçament
 	await expect(page.locator('#batchTotal')).toHaveText(preco ?? '');
 	await expect(page.locator('#batchDiscountRow')).toBeHidden();
 	await expect(page.locator('#batchPieces')).toHaveText('2');
+});
+
+test('importa o drop do layout novo, com peso na mesma linha do tempo', async ({ page }) => {
+	await mockImport(page, dropNewLayout);
+	await abrirOrcamento(page);
+
+	await page.locator('#batchImportUrl').fill(DROP_NEW_LAYOUT_URL);
+	await page.locator('#batchImportSubmit').click();
+
+	const sheet = page.locator('#importSheet');
+	await expect(sheet).toBeVisible();
+	await expect(page.locator('#importTitle')).toHaveText('Escolha o modelo');
+	await expect(page.locator('#importSubtitle')).toContainText('Drop #388');
+	await expect(page.locator('#importSubtitle')).toContainText('6 versões');
+	await expect(page.locator('.import-item')).toHaveCount(6);
+
+	const aguas = page
+		.locator('.import-item')
+		.filter({ hasText: 'Sobre as Águas - Painel de Parede' });
+	await expect(aguas.locator('.variant-option')).toHaveCount(1);
+	await expect(aguas.locator('.variant-option')).toContainText('Monocolor');
+	await expect(aguas.locator('.variant-option')).toContainText('305 g · 16h27');
+	await expect(aguas.locator('.variant-price')).toHaveText(/R\$\s*\d/);
+	const preco = (await aguas.locator('.variant-price').textContent())?.trim();
+
+	await aguas.locator('.variant-option').click();
+
+	await expect(sheet).toBeHidden();
+	await expect(page.locator('.batch-item')).toHaveCount(1);
+	await expect(page.locator('.batch-item-title')).toContainText(
+		'Sobre as Águas - Painel de Parede — Monocolor',
+	);
+	await expect(page.locator('.batch-item-meta')).toContainText('305 g · 16h27');
+	await expect(page.locator('#batchResult')).toBeVisible();
+	await expect(page.locator('#batchTotal')).toHaveText(preco ?? '');
 });
 
 test('produto com uma única versão também passa pela folha antes de entrar', async ({ page }) => {
