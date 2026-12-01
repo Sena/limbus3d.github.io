@@ -17,6 +17,9 @@ import {
 const drop = JSON.parse(
 	await readFile(new URL('./fixtures/stlflix-drop-378.json', import.meta.url), 'utf8'),
 );
+const dropNewLayout = JSON.parse(
+	await readFile(new URL('./fixtures/stlflix-drop-388.json', import.meta.url), 'utf8'),
+);
 const product = JSON.parse(
 	await readFile(new URL('./fixtures/stlflix-product-kitten.json', import.meta.url), 'utf8'),
 );
@@ -90,6 +93,26 @@ test('parseStlflixDescription extrai as versões reais do Drop #378', () => {
 	};
 
 	for (const item of drop.items) {
+		const variants = parseStlflixDescription(item.descriptionHtml);
+		assert.deepEqual(
+			variants.map(({ label, weightG, minutes }) => [label, weightG, minutes]),
+			expected[item.title],
+			item.title,
+		);
+	}
+});
+
+test('parseStlflixDescription entende o layout novo, com peso na linha do tempo', () => {
+	const expected = {
+		'Sobre as Águas - Painel de Parede': [['Monocolor', 305, 987]],
+		'Gesto de Fé - Painel de Parede': [['Monocolor', 290, 953]],
+		'A Crucificação - Painel de Parede': [['Monocolor', 283, 861]],
+		'O Bom Pastor - Painel de Parede': [['Monocolor', 259, 838]],
+		'Sagrada Família - Painel de Parede': [['Monocolor', 319, 986]],
+		'Nossa Senhora - Painel de Parede': [['Monocolor', 295, 939]],
+	};
+
+	for (const item of dropNewLayout.items) {
 		const variants = parseStlflixDescription(item.descriptionHtml);
 		assert.deepEqual(
 			variants.map(({ label, weightG, minutes }) => [label, weightG, minutes]),
